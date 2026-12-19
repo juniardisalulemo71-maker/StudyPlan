@@ -1,0 +1,62 @@
+ACUAN 8 KETENTUAN RPL — STUDYPLAN
+=================================
+Pertahankan implementasi lama. Daftar ini memisahkan fitur tersedia dari pekerjaan
+yang masih perlu dibuktikan.
+
+1. GitHub: unggah kode proyek (frontend Flutter, PHP API, SQL, README), histori
+   commit tiap anggota; status repo StudyPlan belum dikonfirmasi.
+2. Keamanan: hashing password, CAPTCHA di Flutter, validasi input, token sesi,
+   prepared statement, pembatasan akses tugas, validasi upload; tambahan OTP email.
+   OTP baru benar-benar berfungsi setelah SMTP dikonfigurasi dan diuji.
+3. Login: mahasiswa memakai NIM, dosen NIDN/NUPTK, admin username via /#/admin.
+   Alur login lama tidak diubah. Admin masih membaca data lokal pada dashboard.
+4. Model pengembangan: rekomendasi iteratif/inkremental apabila sesuai proses nyata
+   (fitur dasar, kelas/tugas, pengumpulan/penilaian, keamanan email). Jangan mengklaim
+   metode Agile apabila tim tidak benar-benar menjalankannya.
+5. Black Box: pertahankan dokumen lama; tambahkan skenario registrasi email di bawah.
+6. Panjang atribut: id BIGINT UNSIGNED sesuai FK yang sudah digunakan; name VARCHAR(150)
+   dan username VARCHAR(80) mengikuti skema awal; password_hash VARCHAR(255) cukup
+   menampung hasil algoritme hash; email VARCHAR(254) membatasi alamat email umum;
+   challenge_hash CHAR(64) menyimpan representasi heksadesimal SHA-256; code_hash
+   VARCHAR(255) menyimpan hasil password_hash, bukan OTP asli; waktunya DATETIME,
+   attempts TINYINT UNSIGNED untuk jumlah percobaan 0--5; email unik; user_id
+   satu-ke-satu dengan users. Tabel baru terpisah agar tabel dan akun lama tidak diubah.
+7. Tombol: akses Mahasiswa/Dosen -> login sesuai role; Registrasi -> halaman daftar;
+   Kirim kode verifikasi -> panggil send_email_code.php, tetap pada form;
+   Kirim ulang -> kode baru, tetap pada form; Registrasi -> register.php,
+   setelah berhasil kembali ke login; Masuk -> dashboard sesuai role;
+   Upload Tugas -> dialog pengumpulan; Kumpulkan Tugas -> simpan jawaban/lampiran;
+   Lihat Pengumpulan -> rincian; Unduh -> file; Beri Nilai -> formulir penilaian.
+   Lakukan demonstrasi sesuai peran, jangan mengklaim aksi yang belum diuji.
+8. PPT: sampul, masalah/tujuan, model pengembangan, use case, arsitektur, database,
+   fitur keamanan dan login, implementasi fitur, hasil black box, GitHub, kesimpulan.
+
+TAMBAHAN SKENARIO BLACK BOX (semua BELUM DIUJI pada aplikasi)
+========================================================
+Test Factor | Hasil | Keterangan (hasil yang diharapkan)
+Registrasi tanpa email | Belum diuji | Form menolak / email wajib diisi.
+Masukkan email tidak valid | Belum diuji | Form/API menolak format.
+Klik Kirim kode pada email valid | Belum diuji | Email OTP enam digit masuk; akun belum dibuat.
+Kirim kode sebelum 60 detik | Belum diuji | Sistem meminta menunggu.
+Masukkan kode salah | Belum diuji | Registrasi ditolak dan sisa percobaan ditampilkan.
+Lima kali memasukkan kode salah | Belum diuji | Kode diblokir, minta kode baru.
+Masukkan kode lewat 10 menit | Belum diuji | Kode ditolak; minta kode baru.
+Ubah email setelah menerima kode | Belum diuji | Kode lama tidak berlaku untuk email baru.
+Kirim ulang lalu pakai kode lama | Belum diuji | Kode lama ditolak.
+Masukkan OTP benar dan data lengkap | Belum diuji | Akun dan email terverifikasi tersimpan, kembali ke login.
+Gunakan kembali OTP yang telah dipakai | Belum diuji | Ditolak, tidak membuat akun kedua.
+Gunakan email terdaftar | Belum diuji | Ditolak, tidak membuat email duplikat.
+Login akun lama tanpa email | Belum diuji | Masuk dengan NIM/NIDN dan password seperti sebelumnya.
+Login akun baru yang terverifikasi | Belum diuji | Masuk ke dashboard dengan NIM/NIDN dan password.
+SMTP salah/tidak tersedia | Belum diuji | Pesan gagal mengirim, registrasi tidak membuat akun.
+Registrasi sebagai admin via API | Belum diuji | Ditolak seperti versi lama.
+Cek data pengguna, kelas, tugas lama | Belum diuji | Data tetap tersimpan setelah migrasi.
+
+Screen Shoot (ambil gambar asli dari laptop setelah uji)
+- Form setelah penambahan kolom email aktif.
+- Pesan pengiriman/verifikasi atau contoh email OTP milik akun uji
+  (sembunyikan kode OTP, alamat email pribadi, dan data sensitif pada laporan).
+- Pesan kode salah/kedaluwarsa.
+- Registrasi berhasil dan halaman login.
+- Dashboard akun baru berhasil login.
+- phpMyAdmin: user_emails dan verified_at (gunakan akun uji).
